@@ -1,0 +1,1197 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GHANI OS | Ultimate Dev & Trade Suite</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --p-color: #3b82f6; --s-color: #8b5cf6; --bg-dark: #020617;
+            --glass: rgba(15, 23, 42, 0.75); --glass-bright: rgba(255, 255, 255, 0.05);
+            --border: rgba(255, 255, 255, 0.1); --text-main: #f1f5f9; --text-dim: #94a3b8;
+            --success: #10b981; --danger: #ef4444; --warning: #f59e0b;
+            --glow: 0 0 25px rgba(59, 130, 246, 0.25);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        [data-theme="light"] {
+            --bg-dark: #f8fafc; --glass: rgba(255, 255, 255, 0.85);
+            --glass-bright: rgba(15, 23, 42, 0.05); --border: rgba(0, 0, 0, 0.1);
+            --text-main: #0f172a; --text-dim: #64748b;
+            --glow: 0 0 25px rgba(59, 130, 246, 0.15);
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar-track { background: var(--bg-dark); }
+        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--p-color); }
+        body {
+            background: radial-gradient(circle at 0% 0%, #0f172a 0%, #020617 100%);
+            color: var(--text-main); height: 100vh; overflow: hidden; display: flex;
+            transition: background 0.3s ease;
+        }
+        [data-theme="light"] body {
+            background: radial-gradient(circle at 0% 0%, #e2e8f0 0%, #f8fafc 100%);
+        }
+        .sidebar {
+            width: 280px; height: 100vh; background: var(--glass);
+            backdrop-filter: blur(40px); border-right: 1px solid var(--border);
+            display: flex; flex-direction: column; padding: 35px 20px; z-index: 100;
+            transition: background 0.3s ease;
+        }
+        .logo-area { display: flex; align-items: center; gap: 15px; margin-bottom: 45px; padding: 0 10px; }
+        .logo-box {
+            width: 42px; height: 42px; background: linear-gradient(135deg, var(--p-color), var(--s-color));
+            border-radius: 12px; display: flex; align-items: center; justify-content: center;
+            box-shadow: var(--glow); font-size: 20px;
+        }
+        .nav-group { margin-bottom: 30px; }
+        .nav-label { 
+            font-size: 10px; color: var(--text-dim); text-transform: uppercase; 
+            letter-spacing: 2px; margin-bottom: 12px; display: block; font-weight: 700;
+        }
+        .nav-item {
+            display: flex; align-items: center; gap: 14px; padding: 12px 18px; border-radius: 14px;
+            color: var(--text-dim); cursor: pointer; transition: var(--transition); margin-bottom: 4px;
+            border: 1px solid transparent;
+        }
+        .nav-item:hover { color: #fff; background: var(--glass-bright); transform: translateX(5px); }
+        .nav-item.active {
+            background: rgba(59, 130, 246, 0.15); color: var(--p-color);
+            border: 1px solid rgba(59, 130, 246, 0.3); font-weight: 600; box-shadow: var(--glow);
+        }
+        [data-theme="light"] .nav-item:hover { color: #0f172a; }
+        .workspace { flex: 1; height: 100vh; overflow-y: overlay; padding: 40px; position: relative; }
+        .tab-content { display: none; animation: fadeIn 0.5s ease; }
+        .tab-content.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .widget-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 25px; }
+        .card {
+            background: var(--glass); backdrop-filter: blur(20px);
+            border: 1px solid var(--border); border-radius: 24px;
+            padding: 25px; transition: var(--transition);
+        }
+        .card:hover { border: 1px solid rgba(255,255,255,0.2); background: rgba(15, 23, 42, 0.85); }
+        [data-theme="light"] .card:hover { background: rgba(255,255,255,0.95); }
+        .w-12 { grid-column: span 12; } .w-8 { grid-column: span 8; } 
+        .w-6 { grid-column: span 6; } .w-4 { grid-column: span 4; }
+        h1 { font-size: 32px; font-weight: 800; margin-bottom: 8px; }
+        .title-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; font-size: 14px; font-weight: 600; color: var(--text-dim); }
+        .calc-input-group { margin-bottom: 15px; }
+        .calc-input-group label { display: block; font-size: 11px; color: var(--text-dim); margin-bottom: 5px; text-transform: uppercase; }
+        .calc-input-group input {
+            width: 100%; background: rgba(0,0,0,0.3); border: 1px solid var(--border);
+            padding: 12px; border-radius: 10px; color: #fff; outline: none; font-family: 'JetBrains Mono';
+        }
+        [data-theme="light"] .calc-input-group input { background: rgba(255,255,255,0.5); color: #0f172a; }
+        .snippet-card {
+            background: #000; border-radius: 15px; margin-bottom: 15px; overflow: hidden;
+            border: 1px solid var(--border);
+        }
+        .snippet-header { background: #1e293b; padding: 10px 15px; display: flex; justify-content: space-between; align-items: center; }
+        .snippet-body { padding: 15px; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #cbd5e1; overflow-x: auto; white-space: pre; }
+        .terminal-box { background: #000; border-radius: 15px; padding: 20px; font-family: 'JetBrains Mono'; font-size: 14px; height: 280px; overflow-y: auto; }
+        .term-input-line { display: flex; align-items: center; padding: 15px; border-top: 1px solid #1e293b; font-family: 'JetBrains Mono'; }
+        .term-input-line input { flex: 1; background: transparent; border: none; color: #fff; outline: none; margin-left: 10px; }
+        .kanban-board { display: flex; gap: 20px; }
+        .kanban-col { flex: 1; background: rgba(0,0,0,0.2); border-radius: 20px; padding: 20px; min-height: 450px; border: 1px dashed var(--border); }
+        .task-item { background: var(--glass-bright); padding: 15px; border-radius: 15px; margin-bottom: 12px; cursor: grab; border-left: 4px solid var(--p-color); }
+        button.primary {
+            background: var(--p-color); color: #fff; border: none; padding: 10px 20px; 
+            border-radius: 12px; font-weight: 700; cursor: pointer; transition: 0.2s;
+        }
+        button.primary:hover { transform: scale(1.05); box-shadow: var(--glow); }
+        button.secondary {
+            background: var(--s-color); color: #fff; border: none; padding: 10px 20px; 
+            border-radius: 12px; font-weight: 700; cursor: pointer; transition: 0.2s;
+        }
+        button.secondary:hover { transform: scale(1.05); box-shadow: var(--glow); }
+        button.ghost {
+            background: transparent; color: var(--text-main); border: 1px solid var(--border); 
+            padding: 8px 16px; border-radius: 10px; font-weight: 600; cursor: pointer; transition: 0.2s;
+        }
+        button.ghost:hover { background: var(--glass-bright); }
+        .tv-widget-container {
+            width: 100%; height: 500px; border-radius: 16px; overflow: hidden;
+            background: rgba(0,0,0,0.2); border: 1px solid var(--border);
+        }
+        .tv-widget-container iframe, .tv-widget-container > div {
+            width: 100% !important; height: 100% !important; border: none !important;
+        }
+        .ticker-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 12px; margin-bottom: 20px;
+        }
+        .ticker-card {
+            background: rgba(0,0,0,0.3); border: 1px solid var(--border);
+            border-radius: 12px; padding: 12px 15px; cursor: pointer;
+            transition: var(--transition); position: relative;
+        }
+        .ticker-card:hover { border-color: var(--p-color); transform: translateY(-2px); }
+        .ticker-card.watchlisted {
+            border-color: var(--warning);
+            box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.2);
+        }
+        .ticker-card.watchlisted::after {
+            content: "★"; position: absolute; top: 8px; right: 10px;
+            color: var(--warning); font-size: 14px;
+        }
+        .ticker-symbol { font-weight: 700; font-size: 14px; margin-bottom: 4px; display: flex; align-items: center; gap: 6px; }
+        .ticker-price { font-family: 'JetBrains Mono'; font-size: 16px; font-weight: 600; }
+        .ticker-change { font-size: 12px; margin-top: 4px; }
+        .ticker-change.pos { color: var(--success); }
+        .ticker-change.neg { color: var(--danger); }
+        .ticker-actions { display: flex; gap: 6px; margin-top: 8px; }
+        .ticker-actions button {
+            padding: 4px 8px; font-size: 10px; border-radius: 6px; border: none; cursor: pointer;
+        }
+        .btn-watch { background: rgba(245,158,11,0.2); color: var(--warning); }
+        .btn-watch.active { background: var(--warning); color: #000; }
+        .btn-alert { background: rgba(59,130,246,0.2); color: var(--p-color); }
+        .market-controls { display: flex; gap: 10px; margin-bottom: 15px; flex-wrap: wrap; }
+        .market-controls select, .market-controls input {
+            background: rgba(0,0,0,0.3); border: 1px solid var(--border);
+            padding: 8px 12px; border-radius: 10px; color: var(--text-main);
+            font-family: 'Inter'; font-size: 13px; outline: none;
+        }
+        [data-theme="light"] .market-controls select,
+        [data-theme="light"] .market-controls input {
+            background: rgba(255,255,255,0.7); color: #0f172a;
+        }
+        .modal {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.7); z-index: 1000; align-items: center; justify-content: center;
+        }
+        .modal.active { display: flex; }
+        .modal-content {
+            background: var(--glass); border: 1px solid var(--border); border-radius: 20px;
+            padding: 25px; width: 90%; max-width: 400px; backdrop-filter: blur(20px);
+        }
+        .modal-header { display: flex; justify-content: space-between; margin-bottom: 20px; }
+        .modal-close { background: none; border: none; color: var(--text-dim); font-size: 20px; cursor: pointer; }
+        .alert-form input, .alert-form select {
+            width: 100%; padding: 10px 15px; margin: 8px 0; border-radius: 10px;
+            border: 1px solid var(--border); background: rgba(0,0,0,0.3); color: #fff;
+            font-family: 'JetBrains Mono';
+        }
+        [data-theme="light"] .alert-form input,
+        [data-theme="light"] .alert-form select {
+            background: rgba(255,255,255,0.7); color: #0f172a;
+        }
+        .alert-list { margin-top: 20px; max-height: 200px; overflow-y: auto; }
+        .alert-item {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 10px; background: rgba(0,0,0,0.2); border-radius: 10px; margin-bottom: 8px;
+        }
+        .alert-item .delete-alert {
+            background: var(--danger); color: #fff; border: none; padding: 4px 10px;
+            border-radius: 6px; cursor: pointer; font-size: 11px;
+        }
+        .toast {
+            position: fixed; bottom: 20px; right: 20px;
+            background: var(--glass); border: 1px solid var(--border);
+            border-radius: 12px; padding: 12px 20px;
+            display: flex; align-items: center; gap: 10px;
+            box-shadow: var(--glow); z-index: 2000;
+            animation: slideIn 0.3s ease, fadeOut 0.3s ease 2.7s forwards;
+        }
+        @keyframes slideIn { from { transform: translateX(100px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        @keyframes fadeOut { from { opacity: 1; } to { opacity: 0; } }
+        .toast.success { border-left: 4px solid var(--success); }
+        .toast.warning { border-left: 4px solid var(--warning); }
+        .toast.error { border-left: 4px solid var(--danger); }
+        .news-container {
+            height: 300px; border-radius: 16px; overflow: hidden;
+            border: 1px solid var(--border); background: rgba(0,0,0,0.2);
+        }
+    </style>
+</head>
+<body>
+<aside class="sidebar">
+    <div class="logo-area">
+        <div class="logo-box"><i class="fas fa-terminal"></i></div>
+        <div style="font-size: 22px; font-weight: 800;">GHANI<span style="color:var(--p-color)">.OS</span></div>
+    </div>
+    <div class="nav-group">
+        <span class="nav-label">Workspace</span>
+        <div class="nav-item active" onclick="switchTab('dash')"><i class="fas fa-th-large"></i> Dashboard</div>
+        <div class="nav-item" onclick="switchTab('projects')"><i class="fas fa-tasks"></i> Project Board</div>
+        <div class="nav-item" onclick="switchTab('snippets')"><i class="fas fa-code"></i> Lua Snippets</div>
+    </div>
+    <div class="nav-group">
+        <span class="nav-label">Financials</span>
+        <div class="nav-item" onclick="switchTab('market')"><i class="fas fa-chart-line"></i> Market Monitor</div>
+        <div class="nav-item" onclick="switchTab('calc')"><i class="fas fa-calculator"></i> Trade Calc</div>
+    </div>
+    <div class="nav-group">
+        <span class="nav-label">System</span>
+        <div class="nav-item" onclick="switchTab('term')"><i class="fas fa-terminal"></i> Terminal</div>
+        <div class="nav-item" onclick="switchTab('set')"><i class="fas fa-cog"></i> Settings</div>
+    </div>
+    <div style="margin-top: auto;">
+        <div class="card" style="padding: 15px; border-radius: 15px; text-align: center; background: rgba(0,0,0,0.2);">
+            <div id="clock" style="font-size: 18px; font-weight: 800;">00:00:00</div>
+            <div id="date" style="font-size: 10px; color: var(--text-dim); margin-top: 5px;">...</div>
+        </div>
+    </div>
+</aside>
+<main class="workspace">
+    <section id="tab-dash" class="tab-content active">
+        <div style="margin-bottom: 40px;">
+            <h1>Welcome back, Thohirudin</h1>
+            <p style="color:var(--text-dim)">Hardware Status: <span id="online-tag" style="color:var(--success)">● Optimal</span></p>
+        </div>
+        <div class="widget-grid">
+            <div class="card w-8">
+                <div class="title-row">Performance Real-time <i class="fas fa-microchip"></i></div>
+                <div style="height:250px;"><canvas id="perfChart"></canvas></div>
+            </div>
+            <div class="card w-4">
+                <div class="title-row">Device Info <i class="fas fa-info-circle"></i></div>
+                <div style="display:flex; flex-direction:column; gap:20px; padding-top:10px;">
+                    <div><span style="font-size:10px; color:var(--text-dim)">BATTERY LEVEL</span><div id="bat-val" style="font-size:24px; font-weight:800;">--%</div></div>
+                    <div><span style="font-size:10px; color:var(--text-dim)">RAM USAGE</span><div id="ram-val" style="font-size:24px; font-weight:800;">-- MB</div></div>
+                    <div style="height:1px; background:var(--border);"></div>
+                    <textarea id="quick-note" style="background:transparent; border:none; color:#fff; width:100%; height:80px; outline:none; resize:none;" placeholder="Quick brain dump..."></textarea>
+                </div>
+            </div>
+        </div>
+    </section>
+    <section id="tab-projects" class="tab-content">
+        <div style="display:flex; justify-content:space-between; margin-bottom:30px;">
+            <h1>Development Pipeline</h1>
+            <button class="primary" onclick="addTask()">+ New Task</button>
+        </div>
+        <div class="kanban-board">
+            <div class="kanban-col" id="col-todo" ondrop="drop(event, 'todo')" ondragover="allowDrop(event)"><div class="title-row">QUEUE</div><div id="list-todo"></div></div>
+            <div class="kanban-col" id="col-doing" ondrop="drop(event, 'doing')" ondragover="allowDrop(event)"><div class="title-row">IN PROGRESS</div><div id="list-doing"></div></div>
+            <div class="kanban-col" id="col-done" ondrop="drop(event, 'done')" ondragover="allowDrop(event)"><div class="title-row">COMPLETED</div><div id="list-done"></div></div>
+        </div>
+    </section>
+    <section id="tab-snippets" class="tab-content">
+        <div style="display:flex; justify-content:space-between; margin-bottom:30px;">
+            <h1>Lua Code Vault</h1>
+            <button class="primary" onclick="addSnippet()">+ Add Snippet</button>
+        </div>
+        <div id="snippet-list" class="widget-grid"></div>
+    </section>
+    <section id="tab-market" class="tab-content">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+            <h1>🪙 Market Intelligence <span style="font-size:14px; color:var(--success); font-weight:400">● Live via TradingView</span></h1>
+            <div style="display:flex; gap:8px;">
+                <button class="ghost" onclick="toggleTheme()"><i class="fas fa-moon"></i> Theme</button>
+                <button class="primary" onclick="refreshTradingView()"><i class="fas fa-redo"></i> Refresh</button>
+            </div>
+        </div>
+        <div class="market-controls">
+            <select id="market-type" onchange="changeMarketType()">
+                <option value="crypto">🪙 Cryptocurrency</option>
+                <option value="forex">💱 Forex</option>
+                <option value="america">📈 US Stocks</option>
+            </select>
+            <input type="text" id="search-coin" placeholder="Cari aset (BTC, EURUSD, AAPL...)..." style="flex:1; min-width:200px;">
+            <button class="primary" onclick="searchCoin()"><i class="fas fa-search"></i> Cari</button>
+            <button class="secondary" onclick="openAlertModal()"><i class="fas fa-bell"></i> Alerts</button>
+        </div>
+        <div class="ticker-grid" id="quick-tickers"></div>
+        <div class="card w-12" style="margin-top:10px; padding:0; overflow:hidden;">
+            <div class="tv-widget-container" id="tv-market-widget">
+                <div style="display:flex; align-items:center; justify-content:center; height:100%; color:var(--text-dim);">
+                    <div style="text-align:center"><i class="fas fa-spinner fa-spin" style="font-size:24px; margin-bottom:10px;"></i><br>Loading real-time market data...</div>
+                </div>
+            </div>
+        </div>
+        <div class="widget-grid" style="margin-top:20px;">
+            <div class="card w-6"><div class="title-row">Market Screener <i class="fas fa-filter"></i></div><div class="tv-widget-container" id="tv-screener" style="height:300px;"></div></div>
+            <div class="card w-6"><div class="title-row">Crypto News <i class="fas fa-newspaper"></i></div><div class="news-container" id="tv-news"></div></div>
+        </div>
+        <div class="widget-grid" style="margin-top:15px;">
+            <div class="card w-4"><div class="title-row">BTC/USDT <i class="fas fa-chart-line"></i></div><div class="tv-widget-container" id="tv-btc" style="height:200px;"></div></div>
+            <div class="card w-4"><div class="title-row">ETH/USDT <i class="fas fa-chart-line"></i></div><div class="tv-widget-container" id="tv-eth" style="height:200px;"></div></div>
+            <div class="card w-4"><div class="title-row">Dynamic Chart <i class="fas fa-chart-area"></i></div><div class="tv-widget-container" id="tv-dynamic" style="height:200px;"></div></div>
+        </div>
+    </section>
+    <section id="tab-calc" class="tab-content">
+        <h1>Profit/Loss Calculator</h1>
+        <div class="widget-grid" style="margin-top:20px;">
+            <div class="card w-4">
+                <div class="title-row">Input Parameters</div>
+                <div class="calc-input-group"><label>Buy Price ($)</label><input type="number" id="calc-buy" value="100" oninput="runCalc()"></div>
+                <div class="calc-input-group"><label>Sell Price ($)</label><input type="number" id="calc-sell" value="110" oninput="runCalc()"></div>
+                <div class="calc-input-group"><label>Quantity</label><input type="number" id="calc-qty" value="1" oninput="runCalc()"></div>
+                <div class="calc-input-group"><label>Trading Fee (%)</label><input type="number" id="calc-fee" value="0.1" oninput="runCalc()"></div>
+            </div>
+            <div class="card w-8" style="background: rgba(16, 185, 129, 0.05);">
+                <div class="title-row">Execution Analysis</div>
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:30px; margin-top:20px;">
+                    <div><span style="font-size:12px; color:var(--text-dim)">NET PROFIT</span><div id="res-profit" style="font-size:32px; font-weight:800; color:var(--success)">$0.00</div></div>
+                    <div><span style="font-size:12px; color:var(--text-dim)">RETURN ON INVESTMENT (ROI)</span><div id="res-roi" style="font-size:32px; font-weight:800; color:var(--p-color)">0.00%</div></div>
+                </div>
+                <div style="margin-top:40px; padding:15px; background:rgba(0,0,0,0.2); border-radius:10px; font-size:13px; color:var(--text-dim)">Calculation: (Sell Price - Buy Price) × Qty - (Total Volume × Fee%)</div>
+            </div>
+        </div>
+    </section>
+    <section id="tab-term" class="tab-content">
+        <h1>Kernel Console</h1>
+        <div class="card w-12" style="margin-top:20px; padding:0; overflow:hidden;">
+            <div class="terminal-box" id="term-display">
+                <div style="color:var(--success)">[SYS] Ghani OS v1.2.0_PRO initialized.</div>
+                <div style="color:var(--success)">[SYS] TradingView module: Active.</div>
+                <div style="color:var(--success)">[SYS] Price alerts: Enabled.</div>
+                <div style="color:var(--success)">[SYS] Multi-market: Ready.</div>
+                <div>Ready for commands. Type 'help' for options.</div>
+            </div>
+            <div class="term-input-line"><span style="color:var(--success)">C:\Users\THOHIRUDIN></span><input type="text" id="term-input" placeholder="..."></div>
+        </div>
+    </section>
+    <section id="tab-set" class="tab-content">
+        <h1>⚙️ System Settings</h1>
+        <div class="widget-grid" style="margin-top:20px;">
+            <div class="card w-6">
+                <div class="title-row">Appearance</div>
+                <div style="display:flex; flex-direction:column; gap:15px;">
+                    <label style="display:flex; align-items:center; gap:10px; cursor:pointer;"><input type="checkbox" id="theme-toggle" onchange="toggleTheme()"> <span>Dark Mode</span></label>
+                    <label style="display:flex; align-items:center; gap:10px; cursor:pointer;"><input type="checkbox" id="sound-toggle" checked> <span>Enable Sound Alerts</span></label>
+                </div>
+            </div>
+            <div class="card w-6">
+                <div class="title-row">Data Management</div>
+                <div style="display:flex; flex-direction:column; gap:10px;">
+                    <button class="ghost" onclick="exportData('tasks')">📥 Export Tasks</button>
+                    <button class="ghost" onclick="exportData('snippets')">📥 Export Snippets</button>
+                    <button class="ghost" onclick="exportData('alerts')">📥 Export Alerts</button>
+                    <button class="ghost" style="color:var(--danger)" onclick="clearAllData()">🗑️ Clear All Data</button>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<div class="modal" id="alert-modal">
+    <div class="modal-content">
+        <div class="modal-header"><h3>🔔 Price Alerts</h3><button class="modal-close" onclick="closeAlertModal()">&times;</button></div>
+        <div class="alert-form">
+            <input type="text" id="alert-symbol" placeholder="Symbol (e.g., BTCUSDT)">
+            <input type="number" id="alert-price" placeholder="Target Price ($)">
+            <select id="alert-condition">
+                <option value="above">≥ When price goes ABOVE</option>
+                <option value="below">≤ When price goes BELOW</option>
+            </select>
+            <button class="primary" onclick="addPriceAlert()" style="width:100%; margin-top:10px;">+ Set Alert</button>
+        </div>
+        <div class="alert-list" id="alert-list"></div>
+    </div>
+</div>
+<div id="toast-container"></div>
+<script type="text/javascript" src="https://s3.tradingview.com/tv.js"></script>
+<script>
+// ============================================================================
+// STATE MANAGEMENT
+// ============================================================================
+const STATE = {
+    tasks: JSON.parse(localStorage.getItem('gh_tasks')) || [
+        {id:1, title:'Fix Lua Donate Logic', status:'doing'},
+        {id:2, title:'Upload Elite Pants', status:'todo'}
+    ],
+    snippets: JSON.parse(localStorage.getItem('gh_snippets')) || [
+        {id:1, title:'Print Player Name', code:'game.Players.PlayerAdded:Connect(function(player)\n  print(player.Name .. " joined")\nend)'}
+    ],
+    watchlist: JSON.parse(localStorage.getItem('gh_watchlist')) || ['BTCUSDT','ETHUSDT','SOLUSDT'],
+    alerts: JSON.parse(localStorage.getItem('gh_alerts')) || [],
+    theme: localStorage.getItem('gh_theme') || 'dark',
+    marketType: 'crypto',
+    tvWidgets: {},
+    priceCache: {}
+};
+
+const MARKET_CONFIG = {
+    crypto: {
+        name: 'Cryptocurrency',
+        symbols: ['BINANCE:BTCUSDT','BINANCE:ETHUSDT','BINANCE:BNBUSDT','BINANCE:SOLUSDT','BINANCE:XRPUSDT','BINANCE:ADAUSDT','BINANCE:DOGEUSDT','BINANCE:AVAXUSDT'],
+        screener: 'crypto',
+        exchange: 'BINANCE'
+    },
+    forex: {
+        name: 'Forex',
+        symbols: ['FX:EURUSD','FX:GBPUSD','FX:USDJPY','FX:AUDUSD','FX:USDCAD','FX:USDCHF','FX:NZDUSD','FX:EURGBP'],
+        screener: 'forex',
+        exchange: 'FX'
+    },
+    america: {
+        name: 'US Stocks',
+        symbols: ['NASDAQ:AAPL','NASDAQ:MSFT','NASDAQ:GOOGL','NASDAQ:AMZN','NASDAQ:TSLA','NYSE:NVDA','NYSE:META','NYSE:V'],
+        screener: 'america',
+        exchange: 'NASDAQ'
+    }
+};
+
+// ============================================================================
+// INITIALIZATION
+// ============================================================================
+window.onload = function() {
+    // Apply saved theme
+    if (STATE.theme === 'light') {
+        document.body.setAttribute('data-theme', 'light');
+        const themeToggle = document.getElementById('theme-toggle');
+        if (themeToggle) themeToggle.checked = false;
+    }
+    
+    initHardware();
+    initClock();
+    initCharts();
+    renderTasks();
+    renderSnippets();
+    initMarket();
+    runCalc();
+    renderAlertList();
+    startAlertChecker();
+    
+    // Notes auto-save
+    const noteEl = document.getElementById('quick-note');
+    if (noteEl) {
+        noteEl.value = localStorage.getItem('gh_notes') || '';
+        noteEl.oninput = function(e) {
+            localStorage.setItem('gh_notes', e.target.value);
+        };
+    }
+};
+
+// ============================================================================
+// NAVIGATION & UI
+// ============================================================================
+function switchTab(id) {
+    document.querySelectorAll('.tab-content').forEach(function(t) {
+        t.classList.remove('active');
+    });
+    document.querySelectorAll('.nav-item').forEach(function(n) {
+        n.classList.remove('active');
+    });
+    const tab = document.getElementById('tab-' + id);
+    if (tab) tab.classList.add('active');
+    if (event && event.currentTarget) {
+        event.currentTarget.classList.add('active');
+    }
+    // Re-render TradingView when market tab shown
+    if (id === 'market') {
+        setTimeout(refreshTradingView, 100);
+    }
+}
+
+function toggleTheme() {
+    const body = document.body;
+    const isLight = body.getAttribute('data-theme') === 'light';
+    
+    if (isLight) {
+        body.removeAttribute('data-theme');
+        STATE.theme = 'dark';
+    } else {
+        body.setAttribute('data-theme', 'light');
+        STATE.theme = 'light';
+    }
+    
+    localStorage.setItem('gh_theme', STATE.theme);
+    
+    // Refresh widgets if they exist
+    if (STATE.tvWidgets.market) {
+        refreshTradingView();
+    }
+    
+    showToast('Theme switched to ' + (STATE.theme === 'dark' ? 'Dark' : 'Light') + ' mode', 'success');
+}
+
+// ============================================================================
+// CLOCK & HARDWARE
+// ============================================================================
+function initClock() {
+    function updateClock() {
+        const now = new Date();
+        const clockEl = document.getElementById('clock');
+        const dateEl = document.getElementById('date');
+        if (clockEl) clockEl.innerText = now.toLocaleTimeString('id-ID');
+        if (dateEl) dateEl.innerText = now.toLocaleDateString('id-ID', {
+            weekday: 'long', day: 'numeric', month: 'long'
+        });
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
+}
+
+async function initHardware() {
+    // Battery API
+    if (navigator.getBattery) {
+        try {
+            const bat = await navigator.getBattery();
+            function updateBat() {
+                const el = document.getElementById('bat-val');
+                if (el) el.innerText = Math.round(bat.level * 100) + "%";
+            }
+            updateBat();
+            bat.onlevelchange = updateBat;
+        } catch(e) {
+            console.warn('Battery API not available');
+        }
+    }
+    
+    // RAM Usage (Chrome only)
+    setInterval(function() {
+        if (performance.memory) {
+            const used = Math.round(performance.memory.usedJSHeapSize / 1048576);
+            const el = document.getElementById('ram-val');
+            if (el) el.innerText = used + " MB";
+        }
+    }, 2000);
+}
+
+// ============================================================================
+// KANBAN TASKS
+// ============================================================================
+function renderTasks() {
+    const cols = { todo: 'list-todo', doing: 'list-doing', done: 'list-done' };
+    Object.keys(cols).forEach(function(key) {
+        const el = document.getElementById(cols[key]);
+        if (el) el.innerHTML = '';
+    });
+    
+    STATE.tasks.forEach(function(t) {
+        const el = document.createElement('div');
+        el.className = 'task-item';
+        el.draggable = true;
+        el.innerHTML = '<b>' + t.title + '</b><br><span style="font-size:10px; color:var(--text-dim)">ID: ' + t.id + '</span>';
+        el.ondragstart = function(e) {
+            e.dataTransfer.setData('text', t.id);
+        };
+        const target = document.getElementById(cols[t.status]);
+        if (target) target.appendChild(el);
+    });
+}
+
+function addTask() {
+    const val = prompt("Enter project name:");
+    if (val && val.trim()) {
+        STATE.tasks.push({
+            id: Date.now(),
+            title: val.trim(),
+            status: 'todo'
+        });
+        syncTasks();
+    }
+}
+
+function allowDrop(e) { e.preventDefault(); }
+
+function drop(e, status) {
+    e.preventDefault();
+    const id = e.dataTransfer.getData('text');
+    const task = STATE.tasks.find(function(t) { return t.id == id; });
+    if (task) {
+        task.status = status;
+        syncTasks();
+    }
+}
+
+function syncTasks() {
+    localStorage.setItem('gh_tasks', JSON.stringify(STATE.tasks));
+    renderTasks();
+}
+
+// ============================================================================
+// LUA SNIPPETS
+// ============================================================================
+function renderSnippets() {
+    const container = document.getElementById('snippet-list');
+    if (!container) return;
+    container.innerHTML = '';
+    
+    STATE.snippets.forEach(function(s) {
+        container.innerHTML += 
+            '<div class="card w-6">' +
+            '<div class="title-row">' + s.title + 
+            '<i class="fas fa-copy" style="cursor:pointer; margin-left:auto" onclick="copySnippet(\'' + s.id + '\')" title="Copy code"></i></div>' +
+            '<div class="snippet-card"><div class="snippet-body" id="code-' + s.id + '">' + s.code + '</div></div>' +
+            '<button onclick="deleteSnippet(' + s.id + ')" style="background:transparent; border:none; color:var(--danger); font-size:10px; cursor:pointer; margin-top:8px"><i class="fas fa-trash"></i> Delete Snippet</button>' +
+            '</div>';
+    });
+}
+
+function addSnippet() {
+    const title = prompt("Snippet Title:");
+    if (!title || !title.trim()) return;
+    const code = prompt("Paste Lua Code:");
+    if (!code) return;
+    
+    STATE.snippets.push({
+        id: Date.now(),
+        title: title.trim(),
+        code: code
+    });
+    localStorage.setItem('gh_snippets', JSON.stringify(STATE.snippets));
+    renderSnippets();
+}
+
+function copySnippet(id) {
+    const codeEl = document.getElementById('code-' + id);
+    if (codeEl && navigator.clipboard) {
+        navigator.clipboard.writeText(codeEl.innerText);
+        showToast("✓ Copied to clipboard!", "success");
+    }
+}
+
+function deleteSnippet(id) {
+    if (!confirm('Delete this snippet?')) return;
+    STATE.snippets = STATE.snippets.filter(function(s) { return s.id != id; });
+    localStorage.setItem('gh_snippets', JSON.stringify(STATE.snippets));
+    renderSnippets();
+}
+
+// ============================================================================
+// TRADING CALCULATOR
+// ============================================================================
+function runCalc() {
+    const buy = parseFloat(document.getElementById('calc-buy').value) || 0;
+    const sell = parseFloat(document.getElementById('calc-sell').value) || 0;
+    const qty = parseFloat(document.getElementById('calc-qty').value) || 0;
+    const feePercent = parseFloat(document.getElementById('calc-fee').value) || 0;
+
+    const totalBuy = buy * qty;
+    const totalSell = sell * qty;
+    const volume = totalBuy + totalSell;
+    const fees = volume * (feePercent / 100);
+    const profit = totalSell - totalBuy - fees;
+    const roi = totalBuy > 0 ? (profit / totalBuy) * 100 : 0;
+
+    const profitEl = document.getElementById('res-profit');
+    const roiEl = document.getElementById('res-roi');
+    
+    if (profitEl) {
+        profitEl.innerText = '$' + profit.toLocaleString(undefined, {minimumFractionDigits: 2});
+        profitEl.style.color = profit >= 0 ? 'var(--success)' : 'var(--danger)';
+    }
+    if (roiEl) roiEl.innerText = roi.toFixed(2) + '%';
+}
+
+// ============================================================================
+// MARKET - TRADINGVIEW INTEGRATION
+// ============================================================================
+function renderQuickTickers() {
+    const container = document.getElementById('quick-tickers');
+    if (!container) return;
+    
+    const config = MARKET_CONFIG[STATE.marketType];
+    container.innerHTML = config.symbols.map(function(sym) {
+        const parts = sym.split(':');
+        const short = parts[1] ? parts[1].replace('USDT','').replace('USD','') : sym;
+        const isWatched = STATE.watchlist.indexOf(short) > -1;
+        
+        return '<div class="ticker-card ' + (isWatched ? 'watchlisted' : '') + '" ' +
+               'data-symbol="' + sym + '" data-short="' + short + '" ' +
+               'onclick="openChart(\'' + sym + '\')">' +
+            '<div class="ticker-symbol">' + short + 
+            '<span style="font-size:10px; opacity:0.7; font-weight:400">' + config.name.split(' ')[0] + '</span></div>' +
+            '<div class="ticker-price" id="price-' + short + '">Loading...</div>' +
+            '<div class="ticker-change" id="change-' + short + '">--</div>' +
+            '<div class="ticker-actions">' +
+                '<button class="btn-watch ' + (isWatched ? 'active' : '') + '" ' +
+                'onclick="event.stopPropagation(); toggleWatchlist(\'' + short + '\')">' +
+                (isWatched ? '★' : '☆') + '</button>' +
+                '<button class="btn-alert" onclick="event.stopPropagation(); quickAlert(\'' + short + '\')">🔔</button>' +
+            '</div></div>';
+    }).join('');
+}
+
+function toggleWatchlist(symbol) {
+    const idx = STATE.watchlist.indexOf(symbol);
+    if (idx > -1) {
+        STATE.watchlist.splice(idx, 1);
+        showToast(symbol + ' removed from watchlist', 'warning');
+    } else {
+        STATE.watchlist.push(symbol);
+        showToast(symbol + ' added to watchlist ★', 'success');
+    }
+    localStorage.setItem('gh_watchlist', JSON.stringify(STATE.watchlist));
+    renderQuickTickers();
+}
+
+function quickAlert(symbol) {
+    document.getElementById('alert-symbol').value = symbol;
+    openAlertModal();
+}
+
+function initMarketOverviewWidget() {
+    const container = document.getElementById('tv-market-widget');
+    if (!container) return;
+    container.innerHTML = '';
+    
+    const config = MARKET_CONFIG[STATE.marketType];
+    const bgColor = STATE.theme === 'dark' ? '#0f172a' : '#ffffff';
+    const gridColor = STATE.theme === 'dark' ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)';
+    
+    STATE.tvWidgets.market = new TradingView.widget({
+        "width": "100%",
+        "height": "100%",
+        "symbol": config.symbols[0],
+        "interval": "D",
+        "timezone": "Asia/Jakarta",
+        "theme": STATE.theme,
+        "style": "1",
+        "locale": "id",
+        "enable_publishing": false,
+        "allow_symbol_change": true,
+        "save_image": false,
+        "studies": [],
+        "show_popup_button": true,
+        "popup_width": "1000",
+        "popup_height": "650",
+        "no_referral_id": true,
+        "widget_url": "https://www.tradingview.com",
+        "container_id": "tv-market-widget",
+        "overrides": {
+            "paneProperties.background": bgColor,
+            "paneProperties.vertGridProperties.color": gridColor,
+            "paneProperties.horzGridProperties.color": gridColor
+        }
+    });
+}
+
+function initScreenerWidget() {
+    const container = document.getElementById('tv-screener');
+    if (!container) return;
+    container.innerHTML = '';
+    
+    const config = MARKET_CONFIG[STATE.marketType];
+    new TradingView.MarketOverview({
+        "width": "100%",
+        "height": "100%",
+        "defaultColumn": "overview",
+        "screener_type": config.screener,
+        "displayCurrency": "USD",
+        "colorTheme": STATE.theme,
+        "locale": "id",
+        "container_id": "tv-screener",
+        "isTransparent": true
+    });
+}
+
+function initNewsWidget() {
+    const container = document.getElementById('tv-news');
+    if (!container) return;
+    container.innerHTML = '';
+    
+    new TradingView.Timeline({
+        "feedMode": "all",
+        "displayMode": "adaptive",
+        "width": "100%",
+        "height": "100%",
+        "colorTheme": STATE.theme,
+        "locale": "id",
+        "container_id": "tv-news",
+        "isTransparent": true
+    });
+}
+
+function initMiniCharts() {
+    const config = MARKET_CONFIG[STATE.marketType];
+    
+    // BTC Chart
+    const btcContainer = document.getElementById('tv-btc');
+    if (btcContainer) {
+        btcContainer.innerHTML = '';
+        new TradingView.MiniChart({
+            "symbol": config.symbols[0],
+            "width": "100%",
+            "height": "100%",
+            "locale": "id",
+            "colorTheme": STATE.theme,
+            "isTransparent": true,
+            "autosize": true,
+            "container_id": "tv-btc"
+        });
+    }
+    
+    // ETH Chart
+    const ethContainer = document.getElementById('tv-eth');
+    if (ethContainer && config.symbols[1]) {
+        ethContainer.innerHTML = '';
+        new TradingView.MiniChart({
+            "symbol": config.symbols[1],
+            "width": "100%",
+            "height": "100%",
+            "locale": "id",
+            "colorTheme": STATE.theme,
+            "isTransparent": true,
+            "autosize": true,
+            "container_id": "tv-eth"
+        });
+    }
+    
+    // Dynamic Chart (from watchlist)
+    const dynContainer = document.getElementById('tv-dynamic');
+    if (dynContainer && STATE.watchlist[0]) {
+        dynContainer.innerHTML = '';
+        const sym = config.exchange + ':' + STATE.watchlist[0] + (config.screener === 'crypto' ? 'USDT' : '');
+        new TradingView.MiniChart({
+            "symbol": sym,
+            "width": "100%",
+            "height": "100%",
+            "locale": "id",
+            "colorTheme": STATE.theme,
+            "isTransparent": true,
+            "autosize": true,
+            "container_id": "tv-dynamic"
+        });
+    }
+}
+
+function initMarket() {
+    renderQuickTickers();
+    
+    // Small delay to ensure DOM is ready
+    setTimeout(function() {
+        initMarketOverviewWidget();
+        initScreenerWidget();
+        initNewsWidget();
+        initMiniCharts();
+    }, 300);
+}
+
+function changeMarketType() {
+    const select = document.getElementById('market-type');
+    STATE.marketType = select.value;
+    renderQuickTickers();
+    refreshTradingView();
+    showToast('Switched to ' + MARKET_CONFIG[STATE.marketType].name, 'success');
+}
+
+function refreshTradingView() {
+    initMarketOverviewWidget();
+    initScreenerWidget();
+    initNewsWidget();
+    initMiniCharts();
+    
+    const btn = event ? event.target.closest('button') : null;
+    if (btn) {
+        const original = btn.innerHTML;
+        btn.innerHTML = '<i class="fas fa-check"></i> Refreshed!';
+        setTimeout(function() {
+            btn.innerHTML = original.replace('✓ Refreshed!', 
+                btn.innerHTML.includes('Refresh') ? '<i class="fas fa-redo"></i> Refresh' : btn.innerHTML);
+        }, 1500);
+    }
+}
+
+function openChart(symbol) {
+    window.open('https://www.tradingview.com/chart/?symbol=' + symbol, '_blank');
+}
+
+function searchCoin() {
+    const input = document.getElementById('search-coin');
+    if (!input) return;
+    const query = input.value.trim().toUpperCase();
+    if (query) {
+        const config = MARKET_CONFIG[STATE.marketType];
+        let symbol = config.exchange + ':' + query;
+        if (config.screener === 'crypto' && !query.includes('USD')) {
+            symbol += 'USDT';
+        }
+        window.open('https://www.tradingview.com/symbols/' + symbol + '/', '_blank');
+    }
+}
+
+// Enable search on Enter key
+document.addEventListener('DOMContentLoaded', function() {
+    const searchInput = document.getElementById('search-coin');
+    if (searchInput) {
+        searchInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') searchCoin();
+        });
+    }
+});
+
+// ============================================================================
+// PRICE ALERTS SYSTEM
+// ============================================================================
+function openAlertModal() {
+    document.getElementById('alert-modal').classList.add('active');
+    renderAlertList();
+}
+
+function closeAlertModal() {
+    document.getElementById('alert-modal').classList.remove('active');
+}
+
+function addPriceAlert() {
+    const symbol = document.getElementById('alert-symbol').value.trim().toUpperCase();
+    const price = parseFloat(document.getElementById('alert-price').value);
+    const condition = document.getElementById('alert-condition').value;
+    
+    if (!symbol || !price) {
+        showToast('Please fill all fields', 'error');
+        return;
+    }
+    
+    STATE.alerts.push({
+        id: Date.now(),
+        symbol: symbol,
+        price: price,
+        condition: condition,
+        active: true,
+        created: new Date().toISOString()
+    });
+    
+    localStorage.setItem('gh_alerts', JSON.stringify(STATE.alerts));
+    renderAlertList();
+    closeAlertModal();
+    showToast('Alert set for ' + symbol + ' ' + (condition === 'above' ? '≥' : '≤') + ' $' + price, 'success');
+}
+
+function renderAlertList() {
+    const list = document.getElementById('alert-list');
+    if (!list) return;
+    
+    if (STATE.alerts.length === 0) {
+        list.innerHTML = '<div style="text-align:center; color:var(--text-dim); padding:20px">No active alerts</div>';
+        return;
+    }
+    
+    list.innerHTML = STATE.alerts.map(function(alert) {
+        return '<div class="alert-item">' +
+            '<div><strong>' + alert.symbol + '</strong><br>' +
+            '<small style="color:var(--text-dim)">' + 
+            (alert.condition === 'above' ? '≥' : '≤') + ' $' + alert.price + '</small></div>' +
+            '<button class="delete-alert" onclick="deleteAlert(' + alert.id + ')">✕</button></div>';
+    }).join('');
+}
+
+function deleteAlert(id) {
+    STATE.alerts = STATE.alerts.filter(function(a) { return a.id !== id; });
+    localStorage.setItem('gh_alerts', JSON.stringify(STATE.alerts));
+    renderAlertList();
+    showToast('Alert deleted', 'warning');
+}
+
+function startAlertChecker() {
+    setInterval(function() {
+        STATE.alerts.forEach(function(alert) {
+            if (!alert.active) return;
+            
+            // Simulate price check (in production, use real API)
+            const currentPrice = STATE.priceCache[alert.symbol] || (Math.random() * 10000);
+            const triggered = alert.condition === 'above' ? 
+                currentPrice >= alert.price : currentPrice <= alert.price;
+            
+            if (triggered) {
+                triggerAlert(alert, currentPrice);
+                alert.active = false;
+                localStorage.setItem('gh_alerts', JSON.stringify(STATE.alerts));
+            }
+        });
+    }, 30000); // Check every 30 seconds
+}
+
+function triggerAlert(alert, currentPrice) {
+    showToast('🔔 ' + alert.symbol + ': Price ' + 
+        (alert.condition === 'above' ? '≥' : '≤') + ' $' + alert.price + 
+        '! Now: $' + currentPrice.toFixed(2), 'warning');
+    
+    // Play sound if enabled
+    const soundToggle = document.getElementById('sound-toggle');
+    if (soundToggle && soundToggle.checked) {
+        try {
+            // Simple beep using Web Audio API
+            const ctx = new (window.AudioContext || window.webkitAudioContext)();
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.frequency.value = 800;
+            gain.gain.value = 0.1;
+            osc.start();
+            setTimeout(function() { osc.stop(); }, 200);
+        } catch(e) {
+            console.warn('Sound play failed:', e);
+        }
+    }
+}
+
+// ============================================================================
+// TOAST NOTIFICATIONS
+// ============================================================================
+function showToast(message, type) {
+    if (type === undefined) type = 'success';
+    
+    const container = document.getElementById('toast-container');
+    const toast = document.createElement('div');
+    toast.className = 'toast ' + type;
+    
+    let icon = 'check-circle';
+    if (type === 'warning') icon = 'exclamation-triangle';
+    if (type === 'error') icon = 'times-circle';
+    
+    toast.innerHTML = '<i class="fas fa-' + icon + '"></i><span>' + message + '</span>';
+    container.appendChild(toast);
+    
+    setTimeout(function() {
+        toast.remove();
+    }, 3000);
+}
+
+// ============================================================================
+// DATA EXPORT & MANAGEMENT
+// ============================================================================
+function exportData(type) {
+    let data = {};
+    if (type === 'tasks') data = STATE.tasks;
+    else if (type === 'snippets') data = STATE.snippets;
+    else if (type === 'alerts') data = STATE.alerts;
+    
+    const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'ghani-' + type + '-' + new Date().toISOString().slice(0,10) + '.json';
+    a.click();
+    URL.revokeObjectURL(url);
+    
+    showToast(type + ' exported!', 'success');
+}
+
+function clearAllData() {
+    if (!confirm('⚠️ Clear ALL data? This cannot be undone!')) return;
+    
+    localStorage.removeItem('gh_tasks');
+    localStorage.removeItem('gh_snippets');
+    localStorage.removeItem('gh_watchlist');
+    localStorage.removeItem('gh_alerts');
+    localStorage.removeItem('gh_notes');
+    
+    STATE.tasks = [];
+    STATE.snippets = [];
+    STATE.watchlist = [];
+    STATE.alerts = [];
+    
+    renderTasks();
+    renderSnippets();
+    renderAlertList();
+    
+    showToast('All data cleared!', 'warning');
+}
+
+// ============================================================================
+// PERFORMANCE CHART (FIXED)
+// ============================================================================
+function initCharts() {
+    const canvas = document.getElementById('perfChart');
+    if (!canvas) return;
+    
+    const ctx = canvas.getContext('2d');
+    const chart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: ['', '', '', '', '', '', '', '', '', ''],
+            datasets: [{
+                data: [10, 15, 12, 25, 20, 30, 22, 28, 35, 32],
+                borderColor: '#3b82f6',
+                backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                fill: true,
+                tension: 0.4,
+                borderWeight: 3,
+                pointRadius: 0
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+                x: { display: false },
+                y: {
+                    grid: { color: 'rgba(255,255,255,0.05)' },
+                    ticks: { color: 'var(--text-dim)', font: { size: 10 } }
+                }
+            }
+        }
+    });
+    
+    setInterval(function() {
+        chart.data.datasets[0].data.shift();
+        chart.data.datasets[0].data.push(Math.floor(Math.random() * 20) + 15);
+        chart.update('none');
+    }, 2000);
+}
+
+// ============================================================================
+// TERMINAL CONSOLE
+// ============================================================================
+function initTerminal() {
+    const termIn = document.getElementById('term-input');
+    const termOut = document.getElementById('term-display');
+    if (!termIn || !termOut) return;
+
+    termIn.onkeydown = function(e) {
+        if (e.key === 'Enter') {
+            const cmd = termIn.value.trim().toLowerCase();
+            
+            // Echo command
+            const cmdLine = document.createElement('div');
+            cmdLine.innerHTML = '<span style="color:#60a5fa">C:\\Users\\THOHIRUDIN></span> <span style="color:#fff">' + termIn.value + '</span>';
+            termOut.appendChild(cmdLine);
+            
+            // Process command
+            let res = "";
+            if (cmd === 'help') {
+                res = "Available: HELP, CLS, STATS, CLEAR-TASKS, RELOAD, MARKET-STATUS, OPEN-BTC, OPEN-ETH, EXPORT-MARKET";
+            } else if (cmd === 'cls' || cmd === 'clear') {
+                termOut.innerHTML = '<div style="color:var(--success)">[SYS] Console cleared.</div>';
+                termIn.value = '';
+                return;
+            } else if (cmd === 'stats') {
+                res = 'Ghani.OS v1.2.0_PRO | Host: ' + (navigator.platform || 'Unknown') + ' | TradingView: Active | Alerts: ' + STATE.alerts.length + ' active';
+            } else if (cmd === 'clear-tasks') {
+                STATE.tasks = [];
+                localStorage.removeItem('gh_tasks');
+                renderTasks();
+                res = "✓ All tasks cleared.";
+            } else if (cmd === 'reload') {
+                res = "↻ Reloading...";
+                setTimeout(function() { location.reload(); }, 500);
+            } else if (cmd === 'market-status') {
+                res = "✓ TradingView widgets: Active (Real-time data)";
+            } else if (cmd === 'open-btc') {
+                openChart(MARKET_CONFIG[STATE.marketType].symbols[0]);
+                res = "→ Opening BTC chart...";
+            } else if (cmd === 'open-eth') {
+                const sym = MARKET_CONFIG[STATE.marketType].symbols[1] || MARKET_CONFIG[STATE.marketType].symbols[0];
+                openChart(sym);
+                res = "→ Opening ETH chart...";
+            } else if (cmd === 'export-market') {
+                exportData('alerts');
+                res = "→ Exporting market alerts...";
+            } else if (cmd === '') {
+                termIn.value = '';
+                return;
+            } else {
+                res = "'" + cmd + "' is not recognized. Type 'help' for options.";
+            }
+
+            // Show response
+            const resLine = document.createElement('div');
+            resLine.style.color = (res.startsWith('✓') || res.startsWith('→')) ? 'var(--success)' : 'var(--danger)';
+            resLine.innerHTML = '<span style="opacity:0.7">&gt;</span> ' + res;
+            termOut.appendChild(resLine);
+            
+            termIn.value = '';
+            termOut.scrollTop = termOut.scrollHeight;
+        }
+    };
+}
+
+// Initialize terminal after DOM ready
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initTerminal);
+} else {
+    initTerminal();
+}
+</script>
+</body>
+</html>
